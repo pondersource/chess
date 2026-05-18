@@ -186,6 +186,36 @@ main {
   font-style: italic;
 }
 
+/* share-link card (shown after creating an online game) */
+.share-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.share-row {
+  display: flex;
+  gap: 6px;
+}
+.share-row input {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  background: var(--bg);
+  color: var(--text);
+  min-width: 0;
+}
+.share-hint {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
 @media (max-width: 820px) {
   main {
     grid-template-columns: 1fr;
