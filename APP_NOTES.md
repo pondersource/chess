@@ -23,10 +23,10 @@ What is specific to this app. The rules that all our forks share are in
 [pondersource/solid-chess](https://github.com/pondersource/solid-chess), so that
 both apps open the same games and each other's links. Change both.
 
-The vendored `remotestoragejs` is a build of
-[pondersource/remotestorage.js#18](https://github.com/pondersource/remotestorage.js/pull/18)
-(commit 33370fc, `npm run build:all`): our all-backends build plus reading each
-other's shared documents. Replace it with a release once that is merged.
+The vendored `remotestoragejs` is the all-backends build (`npm run build:all`) of
+the `distribution` branch of
+[pondersource/remotestorage.js](https://github.com/pondersource/remotestorage.js/tree/distribution),
+commit 4c1bd158.
 
 ## Checks
 
