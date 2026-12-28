@@ -1,9 +1,10 @@
 // The page: a board, the list of games and the links between players.
 // `games` is where they are kept: list(), get(id), save(game), remove(id) and
-// onChange(handler). The web app and the Atomic app each pass their own.
+// onChange(handler). The web app and the Atomic app each pass their own. The web
+// app's also has `live`, for moves that arrive by themselves (live.js).
 import { Chessground } from 'chessground'
 import {
-  canMove, gameLink, newGame, play, position, readLink, receive, resign, status, title, turn, undo
+  canMove, connect, gameLink, newGame, play, position, readLink, receive, resign, status, title, turn, undo
 } from './game.js'
 
 const page = `
@@ -17,12 +18,17 @@ const page = `
         <div class="hint" id="hint"></div>
       </div>
       <div class="share-card" id="share-card" hidden>
-        <label class="status-label" for="share-url">Send this link to your opponent</label>
+        <label class="status-label" id="share-label" for="share-url">Send this link to your opponent</label>
         <div class="share-row">
           <input id="share-url" type="text" readonly>
           <button id="btn-copy" type="button" class="btn-primary">Copy</button>
         </div>
-        <div class="share-hint">By mail, chat or any other way. You get a link back with their move.</div>
+        <div class="share-hint" id="share-hint">By mail, chat or any other way. You get a link back with their move.</div>
+      </div>
+      <div class="share-card" id="live-card" hidden>
+        <div class="status-label">Moves that arrive by themselves</div>
+        <div class="hint" id="live-text"></div>
+        <button id="btn-live" type="button" class="btn-ghost"></button>
       </div>
       <div class="moves-card" id="moves-card">
         <div class="status-label">Moves</div>
@@ -109,7 +115,13 @@ export async function start({ root, games, linkBase, sharedHint = '' }) {
     $('hint').textContent = !game ? '' : game.me ? `You play ${game.me}.` : sharedHint
     const news = Boolean(game?.me) && hasNews(game, chess)
     $('share-card').hidden = !news
-    $('share-url').value = news ? gameLink(game, linkBase) : ''
+    $('share-url').value = news ? gameLink(game, linkBase, games.live?.addressOf(game)) : ''
+    const reaches = news && Boolean(games.live?.reaches(game))
+    $('share-label').textContent = reaches ? 'Your opponent gets this by itself' : 'Send this link to your opponent'
+    $('share-hint').textContent = reaches
+      ? 'Send this link only if it does not arrive.'
+      : 'By mail, chat or any other way. You get a link back with their move.'
+    showLive()
     $('btn-copy').textContent = 'Copy'
 
     $('moves-card').hidden = !game
@@ -134,6 +146,16 @@ export async function start({ root, games, linkBase, sharedHint = '' }) {
     $('btn-resign').hidden = !game || game.result !== '*'
     $('btn-remove').hidden = !game
     $('btn-remove').textContent = removing ? 'Really delete?' : 'Delete game'
+  }
+
+  function showLive() {
+    const shown = Boolean(games.live && game?.me) && (game.live || game.result === '*')
+    $('live-card').hidden = !shown
+    if (!shown) return
+    const { text, turnsOn } = games.live.describe(game)
+    $('live-text').textContent = text
+    $('btn-live').hidden = turnsOn === undefined
+    $('btn-live').textContent = turnsOn ? 'Turn on' : 'Turn off'
   }
 
   /** Whether the last thing that happened was ours, so the opponent needs a link. */
@@ -174,12 +196,17 @@ export async function start({ root, games, linkBase, sharedHint = '' }) {
     game = next
     showGame()
     showList()
+    watch()
   }
 
   async function load() {
     all = (await games.list()).sort((a, b) => b.updatedAt - a.updatedAt)
     const current = all.find(entry => entry.id === game?.id)
     show(current && isReadable(current) ? current : undefined)
+  }
+
+  function watch() {
+    games.live?.watch(all.filter(isReadable), game?.id)
   }
 
   function isReadable(entry) {
@@ -195,7 +222,7 @@ export async function start({ root, games, linkBase, sharedHint = '' }) {
     busy = true
     say()
     try {
-      await action()
+      await (games.live ? games.live.exclusive(action) : action())
     } catch (error) {
       say(error.message)
     } finally {
@@ -223,10 +250,11 @@ export async function start({ root, games, linkBase, sharedHint = '' }) {
     const message = readLink(link)
     if (!message) throw new Error('This is not a link to a game.')
     const stored = await games.get(message.id)
-    const next = receive(stored, message)
+    let next = receive(stored, message)
+    if (games.live) next = connect(next, message)
     if (!stored) next[next.me] = $('name').value.trim() || next[next.me]
     if (next !== stored) await games.save(next)
-    say(next === stored ? 'You already have this move.' : '')
+    say(next.moves === stored?.moves && next.result === stored.result ? 'You already have this move.' : '')
     show(next)
     $('link').value = ''
   }
@@ -247,6 +275,7 @@ export async function start({ root, games, linkBase, sharedHint = '' }) {
   }
   $('btn-undo').addEventListener('click', () => act(() => change(undo)))
   $('btn-resign').addEventListener('click', () => act(() => change(resign)))
+  $('btn-live').addEventListener('click', () => act(() => games.live.turn(!game.live, game.id)))
   $('btn-flip').addEventListener('click', () => {
     orientation = orientation === 'white' ? 'black' : 'white'
     showGame()

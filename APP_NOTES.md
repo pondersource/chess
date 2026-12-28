@@ -14,13 +14,19 @@ What is specific to this app. The rules that all our forks share are in
 | --- | --- |
 | `src/game.js` | The rules: moves, results, and what a link may change. No page or storage. |
 | `src/storage.js` | The remoteStorage.js data module, `/chess/games/<id>`. |
+| `src/live.js` | Moves that arrive by themselves, with a copy in `/public/chess/games/<id>`. Not in the Atomic version. |
 | `src/ui.js` | The page, for both versions. |
 | `app.js`, `index.html` | The web app. |
 | `atomic/view.js` | The Atomic app: a game is a row of its table. |
 
-`src/game.js` and `src/storage.js` are the same in
+`src/game.js`, `src/storage.js` and `src/live.js` are the same in
 [pondersource/solid-chess](https://github.com/pondersource/solid-chess), so that
 both apps open the same games and each other's links. Change both.
+
+The vendored `remotestoragejs` is a build of
+[pondersource/remotestorage.js#18](https://github.com/pondersource/remotestorage.js/pull/18)
+(commit 33370fc, `npm run build:all`): our all-backends build plus reading each
+other's shared documents. Replace it with a release once that is merged.
 
 ## Checks
 

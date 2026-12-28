@@ -2,6 +2,7 @@
 // browser as long as they connect none.
 import RemoteStorage from 'remotestoragejs'
 import Widget from 'remotestorage-widget'
+import { liveGames } from './src/live.js'
 import { chessModule } from './src/storage.js'
 import { start } from './src/ui.js'
 
@@ -11,6 +12,7 @@ RemoteStorage.Atomic.loadSDK = () => import(new URL('atomic-sdk/index.mjs', docu
 const remoteStorage = new RemoteStorage({ modules: [chessModule] })
 remoteStorage.access.claim('chess', 'rw')
 remoteStorage.caching.enable('/chess/')
+remoteStorage.caching.enable('/public/chess/')
 // Public ids of the Ponder Source apps, no secrets. Each provider has to know
 // the address of this app before its login works.
 remoteStorage.setApiKeys({
@@ -28,7 +30,7 @@ new Widget(remoteStorage, { solidProviders: { allowAnyProvider: true } }).attach
 remoteStorage.on('ready', async () => {
   const app = await start({
     root: document.getElementById('root'),
-    games: remoteStorage.chess,
+    games: liveGames(remoteStorage, RemoteStorage.openShared),
     linkBase: location.origin + location.pathname,
     sharedHint: 'You play both sides.'
   })

@@ -107,3 +107,60 @@ test('a game in connected storage opens on another device', async ({ browser, re
   await expect(second.locator('#moves')).toContainText('d4')
   await expect(statusOf(second)).toHaveText('Black to move (your opponent)')
 })
+
+async function signUp(request) {
+  const username = 'chess' + randomUUID().replaceAll('-', '')
+  const signup = await request.post(storage + '/signup', { form: { username, password, email: 'chess@example.invalid' } })
+  expect(signup.ok()).toBeTruthy()
+  return username
+}
+
+const liveText = page => page.locator('#live-text')
+
+test('moves arrive by themselves between two storages, after one link each way', async ({ browser, request }) => {
+  const [white, black] = await Promise.all([0, 1].map(async () => (await browser.newContext()).newPage()))
+  for (const page of [white, black]) {
+    await page.goto('/')
+    await connect(page, await signUp(request))
+  }
+  await newGame(white, 'White, against someone else', 'Ann')
+  await button(white, 'Turn on').click()
+  await expect(liveText(white)).toHaveText('On. Send your link once, and open the link you get back.')
+  await typeMove(white, 'e4')
+  await expect(statusOf(white)).toHaveText('Black to move (your opponent)')
+
+  // Opening the link reads nothing from the other storage until Black agrees.
+  const reads = []
+  black.on('request', request => { if (request.url().includes('/public/')) reads.push(request.url()) })
+  await black.getByLabel('Open a link you got').fill(await shareLink(white))
+  await button(black, 'Open').click()
+  await expect(liveText(black)).toContainText('which sees your IP address')
+  expect(reads).toEqual([])
+  await button(black, 'Turn on').click()
+  await typeMove(black, 'e5')
+  await expect(statusOf(black)).toHaveText('White to move (your opponent)')
+  await expect(black.getByLabel('Send this link to your opponent')).toBeVisible()
+  await white.getByLabel('Open a link you got').fill(await shareLink(black))
+  await button(white, 'Open').click()
+  await expect(liveText(white)).toHaveText("On. You both get each other's moves.")
+  await expect(liveText(black)).toHaveText("On. You both get each other's moves.", { timeout: 30_000 })
+
+  // From here on without links, also after a reload.
+  await typeMove(white, 'Nf3')
+  await expect(black.locator('#moves')).toContainText('Nf3', { timeout: 30_000 })
+  await expect(statusOf(black)).toHaveText('Black to move (you)')
+  await white.reload()
+  await white.locator('#games button').click()
+  await typeMove(black, 'Nc6')
+  await expect(black.getByLabel('Your opponent gets this by itself')).toBeVisible()
+  await expect(white.locator('#moves')).toContainText('Nc6', { timeout: 30_000 })
+  await button(black, 'Resign').click()
+  await expect(statusOf(white)).toHaveText('Black resigned, White wins', { timeout: 30_000 })
+
+  // Turning it off takes the copy away.
+  const ownLink = await black.getByLabel('Your opponent gets this by itself').inputValue()
+  const { at } = JSON.parse(Buffer.from(ownLink.split('#game=')[1], 'base64url'))
+  expect((await request.get(at)).status()).toBe(200)
+  await button(black, 'Turn off').click()
+  await expect.poll(async () => (await request.get(at)).status(), { timeout: 30_000 }).toBe(404)
+})
