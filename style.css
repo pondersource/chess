@@ -1,17 +1,18 @@
 /* Lichess-classic light palette: warm cream background, muted orange accent,
    the brown wood board from chessground takes the centre. */
 :root {
-  --bg: #f3f1eb;
-  --card: #fafaf6;
-  --border: #d8d5cb;
+  /* In an Atomic drive the --t-color-* of the person's theme win. */
+  --bg: var(--t-color-bg, #f3f1eb);
+  --card: var(--t-color-bg, #fafaf6);
+  --border: var(--t-color-bg2, #d8d5cb);
   --border-hover: #b9b5a8;
-  --text: #272320;
-  --text-soft: #6f6a5f;
-  --text-muted: #a09c92;
-  --accent: #d85000;
-  --accent-soft: #fbe5d4;
-  --green: #629924;
+  --text: var(--t-color-text, #272320);
+  --text-soft: var(--t-color-text-light, #6f6a5f);
+  --accent: var(--t-color-main, #b84400);
+  --alert: var(--t-color-alert, #b3261e);
 }
+
+[hidden] { display: none !important; }
 
 * { box-sizing: border-box; }
 
@@ -34,7 +35,7 @@ html, body {
 .topbar-inner {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 16px;
   padding: 10px 20px;
   display: flex;
   align-items: center;
@@ -46,21 +47,14 @@ html, body {
   font-weight: 700;
   letter-spacing: 0.02em;
 }
-.topbar-id {
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--accent);
-  background: var(--accent-soft);
-  padding: 3px 12px;
-  border-radius: 999px;
-}
+#storage { margin-left: auto; }
 
 main {
   max-width: 1024px;
   margin: 0 auto;
   padding: 24px;
   display: grid;
-  grid-template-columns: 1fr 320px;
+  grid-template-columns: minmax(0, 1fr) 320px;
   gap: 24px;
   align-items: start;
 }
@@ -91,13 +85,6 @@ main {
   background-size: 100% 100%;
 }
 
-.captures {
-  display: flex;
-  justify-content: space-between;
-  font-size: 13px;
-  color: var(--text-soft);
-}
-
 /* panel */
 .panel {
   display: flex;
@@ -117,7 +104,7 @@ main {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--text-soft);
   margin-bottom: 6px;
 }
 
@@ -125,7 +112,6 @@ main {
   font-size: 16px;
   font-weight: 600;
 }
-.status.check { color: #b45309; }
 .status.over  { color: var(--accent); }
 
 /* move list */
@@ -145,7 +131,7 @@ main {
   padding: 3px 0;
 }
 .moves .ply-num {
-  color: var(--text-muted);
+  color: var(--text-soft);
   text-align: right;
 }
 .moves .san {
@@ -181,7 +167,7 @@ main {
 .btn-ghost:hover { border-color: var(--border-hover); }
 
 .hint {
-  color: var(--text-muted);
+  color: var(--text-soft);
   font-size: 12px;
   font-style: italic;
 }
@@ -212,13 +198,47 @@ main {
   min-width: 0;
 }
 .share-hint {
-  color: var(--text-muted);
+  color: var(--text-soft);
   font-size: 12px;
 }
 
+.message {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--alert);
+  border-radius: 8px;
+  color: var(--alert);
+}
+
+.new-game { display: grid; gap: 8px; }
+.new-game label { display: grid; gap: 4px; }
+.new-game input, .new-game select, #move, #link {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font: inherit;
+  background: var(--bg);
+  color: var(--text);
+  min-width: 0;
+}
+.new-game button { justify-self: start; }
+#move-row { margin-top: 8px; }
+
+.games {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.games button { width: 100%; text-align: left; display: grid; overflow-wrap: anywhere; }
+.games small { color: var(--text-soft); }
+.games button[aria-current="true"] { border-color: var(--accent); }
+
 @media (max-width: 820px) {
   main {
-    grid-template-columns: 1fr;
+    padding: 12px;
+    grid-template-columns: minmax(0, 1fr);
   }
   .board {
     max-width: 100%;

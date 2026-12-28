@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "tables": {
+    "games": {
+      "name": "Games",
+      "rowClass": "https://atomicdata.dev/chess/v1/class/game"
+    }
+  }
+}
