@@ -35,7 +35,9 @@ Use Node.js 22 and `npm ci`.
 - `npm test` for the rules
 - `npx playwright install chromium`, then `npm run test:browser` for the web app
   with a local remoteStorage server, and the Atomic version in a stand-in for
-  Atomic's app frame
+  Atomic's app frame. `test/stub.spec.js` replaces rs.js with
+  [test/rs-stub](test/rs-stub/README.md); `test/web.spec.js` uses the real one.
+  `npx playwright test stub.spec` runs only the first
 - `npm run build`
 
 ## The Atomic version
