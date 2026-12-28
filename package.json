@@ -1,0 +1,27 @@
+{
+  "name": "chess",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chess that you play by sending links, with your games in your own storage",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:atomic": "node build.mjs atomic",
+    "start": "npm run build && http-server dist -c-1 -a 127.0.0.1 -p 8117 --silent",
+    "test": "node --test test/game.test.js",
+    "test:browser": "playwright test"
+  },
+  "dependencies": {
+    "chess.js": "1.0.0",
+    "chessground": "9.1.0",
+    "remotestorage-widget": "file:vendor/remotestorage-widget-1.8.2-pondersource.6-atomic.1.tgz",
+    "remotestoragejs": "file:vendor/remotestoragejs-2.0.0-beta.10-pondersource.10-atomic.1.tgz"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "armadietto": "0.6.6",
+    "esbuild": "0.28.2",
+    "http-server": "14.1.1"
+  }
+}

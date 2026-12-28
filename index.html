@@ -3,65 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>chess</title>
-
-  <!-- Chessground (Lichess board) — base + brown board + cburnett pieces -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chessground@9.1.0/assets/chessground.base.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chessground@9.1.0/assets/chessground.brown.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chessground@9.1.0/assets/chessground.cburnett.css">
-
-  <link rel="stylesheet" href="style.css">
-  <script src="https://unpkg.com/xlogin"></script>
+  <title>Chess</title>
+  <link rel="stylesheet" href="app.css">
 </head>
 <body>
-
   <header class="topbar">
     <div class="topbar-inner">
       <h1>chess</h1>
-      <span class="topbar-id" id="topbar-id" hidden></span>
+      <div id="storage"></div>
     </div>
   </header>
-
-  <main>
-
-    <section class="board-wrap">
-      <div class="board" id="board"></div>
-      <div class="captures" id="captures"></div>
-    </section>
-
-    <aside class="panel">
-
-      <div class="status-card">
-        <div class="status-label">status</div>
-        <div class="status" id="status">White to move</div>
-      </div>
-
-      <div class="moves-card">
-        <div class="status-label">moves</div>
-        <ol class="moves" id="moves"></ol>
-      </div>
-
-      <div class="actions">
-        <button id="btn-new" class="btn-primary">New game</button>
-        <button id="btn-flip" class="btn-ghost">Flip board</button>
-        <button id="btn-undo" class="btn-ghost">Undo</button>
-      </div>
-
-      <div class="share-card" id="share-card" hidden>
-        <div class="status-label">share this link</div>
-        <div class="share-row">
-          <input id="share-url" type="text" readonly>
-          <button id="btn-copy" class="btn-ghost">Copy</button>
-        </div>
-        <div class="share-hint">Send this URL to your opponent. They'll play black.</div>
-      </div>
-
-      <div class="hint" id="hint">Local mode — drag to play both sides.</div>
-
-    </aside>
-
-  </main>
-
-  <script type="module" src="app.js"></script>
+  <div id="root"></div>
+  <script src="app.js"></script>
 </body>
 </html>
