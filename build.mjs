@@ -22,14 +22,18 @@ if (process.argv[2] === 'atomic') {
   }
   writeFileSync(outfile, text)
 } else {
+  // The browser tests can replace rs.js, see test/rs-stub.
+  const stub = Boolean(process.env.RS_STUB)
+  const outdir = stub ? 'dist-stub' : 'dist'
   await build({
-    entryPoints: { app: 'app.js' }, outdir: 'dist',
+    entryPoints: { app: 'app.js' }, outdir,
+    alias: stub ? { remotestoragejs: './test/rs-stub/index.mjs' } : {},
     bundle: true, minify: true, format: 'iife', target: 'es2022', logLevel: 'info',
     // The all-backends build has Node's crypto as an optional fallback.
     external: ['crypto']
   })
-  await build({ entryPoints: { app: 'src/app.css' }, outdir: 'dist', bundle: true, minify: true })
-  copyFileSync('index.html', 'dist/index.html')
+  await build({ entryPoints: { app: 'src/app.css' }, outdir, bundle: true, minify: true })
+  copyFileSync('index.html', outdir + '/index.html')
 }
 
 function cssAsText() {
