@@ -31,7 +31,7 @@ opponent's storage, so you can both use another kind.
 | Any of the storages above | Syncs | With links |
 | No storage connected | This browser only | With links |
 | Atomic drive that you share on a server | Syncs | On one board: everyone who can edit the drive can move, for both sides. Or with links. |
-| Atomic drive without a server | Between your devices | With links |
+| Atomic drive without a server | While they are open together | With links. One board should also work while you both have the drive open, but we have not tested that. |
 
 Moves that arrive by themselves need a way to read each other's storage. That is
 being designed for remoteStorage.js, not in this app.
